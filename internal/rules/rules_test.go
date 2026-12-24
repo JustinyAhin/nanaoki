@@ -34,12 +34,13 @@ func TestSignature(t *testing.T) {
 
 func TestProject(t *testing.T) {
 	cases := map[string]string{
-		"/Users/alice/work/projects/demo-app/src": "demo-app",
-		"file:///Users/alice/work/consulting/x":   "x",
-		"/Users/alice":                            "home",
-		"/private/var/folders/tmp":                "scratch",
-		"/Users/alice/code/thing":                 "thing",
-		"":                                        "?",
+		"/Users/alice/work/projects/demo-app/src":  "demo-app",
+		"file:///Users/alice/work/consulting/x":    "x",
+		"/Users/alice":                             "home",
+		"/private/var/folders/tmp":                 "scratch",
+		"/Users/alice/code/thing":                  "thing",
+		"/Users/alice/.meh/worktrees/app/1a2b/web": "app",
+		"": "?",
 	}
 	for in, want := range cases {
 		if got := Project(in); got != want {

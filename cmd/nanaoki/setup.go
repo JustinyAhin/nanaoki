@@ -124,6 +124,10 @@ func setupCodex(codexDir string, uninstall bool, stdout io.Writer) error {
 			}
 			continue
 		}
+		if fi, err := os.Lstat(dst); err == nil && fi.Mode()&os.ModeSymlink != 0 {
+			fmt.Fprintln(stdout, "skill:", dst, "is a symlink to your own copy, left as is")
+			continue
+		}
 		one, err := fs.Sub(sub, n.Name())
 		if err != nil {
 			return err

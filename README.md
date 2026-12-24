@@ -136,6 +136,7 @@ Prints lines for your `CLAUDE.md` / `AGENTS.md` from what you restate across ses
 Session logs have your code in them, and your clients' code. I didn't want mine sent anywhere, so nanaoki sends nothing.
 
 - It reads `~/.claude` and `~/.codex` (or `$CLAUDE_CONFIG_DIR`, `$CODEX_HOME`) and never changes them.
+- To read more folders, for example from an app that runs agents with their own config folders, list them in `~/.local/share/nanaoki/sources.json`: `{"claude": ["~/.claude", "~/.meh/accounts/claude*"], "codex": ["~/.codex", "~/.meh/accounts/codex*"]}`.
 - It writes only to `~/.local/share/nanaoki/`. Delete that folder to remove everything. `nanaoki setup` is the exception: it installs the plugin and the Codex hooks when you run it.
 - It makes no network calls. The one network step is `nanaoki setup claude`, which asks the `claude` CLI to fetch the plugin from GitHub.
 

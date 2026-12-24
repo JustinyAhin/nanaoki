@@ -53,6 +53,9 @@ func Run(o Options) (Stats, error) {
 			fmt.Fprintf(o.Log, format+"\n", a...)
 		}
 	}
+	if o.Paths.Err != nil {
+		return st, o.Paths.Err
+	}
 	if o.Workers <= 0 {
 		o.Workers = runtime.NumCPU()
 	}
@@ -292,14 +295,25 @@ func Run(o Options) (Stats, error) {
 		st.RowsDerived++
 		return ins.add(r, nil, nil)
 	}
-	if st.SQLiteThreads, st.SQLiteMissing, err = codexSQLiteRows(o.Paths, knownT, emit); err != nil {
-		st.Errors = append(st.Errors, "codex sqlite: "+err.Error())
+	for _, dir := range o.Paths.codexDirs() {
+		p := o.Paths
+		p.CodexDir = dir
+		threads, missing, err := codexSQLiteRows(p, knownT, emit)
+		st.SQLiteThreads += threads
+		st.SQLiteMissing += missing
+		if err != nil {
+			st.Errors = append(st.Errors, "codex sqlite: "+err.Error())
+		}
+		if err := codexHistoryRows(p, sidCwd, emit); err != nil {
+			st.Errors = append(st.Errors, "codex history: "+err.Error())
+		}
 	}
-	if err := claudeHistoryRows(o.Paths, emit); err != nil {
-		st.Errors = append(st.Errors, "claude history: "+err.Error())
-	}
-	if err := codexHistoryRows(o.Paths, sidCwd, emit); err != nil {
-		st.Errors = append(st.Errors, "codex history: "+err.Error())
+	for _, dir := range o.Paths.claudeDirs() {
+		p := o.Paths
+		p.ClaudeDir = dir
+		if err := claudeHistoryRows(p, emit); err != nil {
+			st.Errors = append(st.Errors, "claude history: "+err.Error())
+		}
 	}
 	if err := ins.close(); err != nil {
 		return st, err

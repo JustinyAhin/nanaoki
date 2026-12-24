@@ -52,7 +52,7 @@ func OpenStore(path string) (*sql.DB, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	for _, q := range []string{"pragma journal_mode=wal", "pragma synchronous=normal", "pragma temp_store=memory",
+	for _, q := range []string{"pragma busy_timeout=60000", "pragma journal_mode=wal", "pragma synchronous=normal", "pragma temp_store=memory",
 		"pragma cache_size=-400000", "pragma mmap_size=4294967296"} {
 		if _, err := db.Exec(q); err != nil {
 			db.Close()

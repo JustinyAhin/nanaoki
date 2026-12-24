@@ -56,6 +56,8 @@ Flags:
 
 Reads (read-only): $CODEX_HOME or ~/.codex (sessions, archived_sessions, thread_history_1.sqlite,
 history.jsonl) and $CLAUDE_CONFIG_DIR or ~/.claude (projects/**, history.jsonl, settings.json).
+More folders of the same kind: list them in ~/.local/share/nanaoki/sources.json, for example
+  {"claude": ["~/.claude", "~/.meh/accounts/claude*"], "codex": ["~/.codex", "~/.meh/accounts/codex*"]}
 `
 
 var dateRe = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)

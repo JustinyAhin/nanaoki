@@ -11,6 +11,11 @@ func Project(cwd string) string {
 	}
 	cwd = strings.ReplaceAll(cwd, "file://", "")
 	parts := strings.Split(strings.TrimRight(cwd, "/"), "/")
+	for i := 0; i+2 < len(parts); i++ {
+		if parts[i] == ".meh" && parts[i+1] == "worktrees" {
+			return parts[i+2]
+		}
+	}
 	for _, key := range []string{"projects", "consulting"} {
 		for i, p := range parts {
 			if p == key {

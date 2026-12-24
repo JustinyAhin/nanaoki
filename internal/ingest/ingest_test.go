@@ -267,3 +267,45 @@ func TestCodexSkip(t *testing.T) {
 		}
 	}
 }
+
+func TestExtraSources(t *testing.T) {
+	home := testfixture.Home(t)
+	accounts := filepath.Join(home, ".app", "accounts")
+	if err := os.MkdirAll(accounts, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for from, to := range map[string]string{".claude": "claude-1", ".codex": "codex-1"} {
+		if err := os.Rename(filepath.Join(home, from), filepath.Join(accounts, to)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	src := filepath.Join(home, "sources.json")
+	body := `{"claude": ["~/.claude", "~/.app/accounts/claude*"], "codex": ["~/.app/accounts/codex*"]}`
+	if err := os.WriteFile(src, []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("HOME", home)
+	t.Setenv("NANAOKI_SOURCES", src)
+	t.Setenv("CLAUDE_CONFIG_DIR", filepath.Join(accounts, "claude-1"))
+	t.Setenv("CODEX_HOME", "")
+	dbPath := filepath.Join(t.TempDir(), "events.db")
+	for range 2 {
+		if _, err := Run(Options{DB: dbPath, Paths: DefaultPaths(), Workers: 2}); err != nil {
+			t.Fatal(err)
+		}
+		db, err := OpenStoreRO(dbPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n := count(t, db, `select count(*) from events`); n != 34 {
+			t.Errorf("events = %d, want 34 (each folder read once)", n)
+		}
+		db.Close()
+	}
+	if err := os.WriteFile(src, []byte(`{"claude": [`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Run(Options{DB: dbPath, Paths: DefaultPaths()}); err == nil {
+		t.Error("a broken sources.json must stop the ingest")
+	}
+}

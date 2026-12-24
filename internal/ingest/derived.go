@@ -17,7 +17,12 @@ func codexSQLiteRows(p Paths, known map[string]bool, emit func(Row) error) (thre
 	if _, err := os.Stat(path); err != nil {
 		return 0, 0, nil
 	}
-	con, err := sql.Open("sqlite", "file:"+path+"?mode=ro&immutable=1")
+	// immutable skips the locks, but it also skips the WAL: a live database then reads as malformed.
+	mode := "?mode=ro&immutable=1"
+	if fi, err := os.Stat(path + "-wal"); err == nil && fi.Size() > 0 {
+		mode = "?mode=ro"
+	}
+	con, err := sql.Open("sqlite", "file:"+path+mode)
 	if err != nil {
 		return 0, 0, err
 	}

@@ -38,7 +38,7 @@ func Open(path string) (*sql.DB, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	for _, q := range []string{"pragma journal_mode=wal", "pragma synchronous=normal", "pragma temp_store=memory"} {
+	for _, q := range []string{"pragma busy_timeout=60000", "pragma journal_mode=wal", "pragma synchronous=normal", "pragma temp_store=memory"} {
 		if _, err := db.Exec(q); err != nil {
 			db.Close()
 			return nil, err
